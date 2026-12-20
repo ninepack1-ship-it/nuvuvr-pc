@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NuvuVR PC 도우미 받기</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root { --bg:#12151b; --card:#1c212b; --line:#2c3340; --text:#e8ecf2; --dim:#9aa6b8; --accent:#4f8cff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:56px 22px 72px; }
+  header { display:flex; gap:18px; align-items:center; }
+  header img { width:72px; height:72px; border-radius:18px; }
+  h1 { font-size:30px; margin:0; line-height:1.25; }
+  .sub { color:var(--dim); margin:4px 0 0; }
+  .dl { display:inline-block; margin:32px 0 8px; padding:16px 28px; background:var(--accent); color:#fff; text-decoration:none; border-radius:12px; font-weight:700; font-size:19px; }
+  .dl:hover { filter:brightness(1.1); }
+  .note { color:var(--dim); font-size:14px; margin:0; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px 24px; margin-top:28px; }
+  h2 { font-size:19px; margin:0 0 10px; }
+  ol, ul { margin:0; padding-left:22px; }
+  li { margin:6px 0; }
+  code { background:#262c38; padding:1px 6px; border-radius:6px; }
+  footer { color:var(--dim); font-size:13px; margin-top:36px; }
+  a { color:#8fb4ff; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.png" alt="">
+    <div>
+      <h1>NuvuVR PC 도우미</h1>
+      <p class="sub">PC에 있는 동영상을 퀘스트의 NuvuVR 앱에서 바로 보세요. 계정, 비밀번호, 공유 설정 없이 쓸 수 있어요.</p>
+    </div>
+  </header>
+
+  <a class="dl" href="https://github.com/ninepack1-ship-it/nuvuvr-pc/releases/latest/download/NuvuVR-PC-Helper-windows.zip">Windows용 받기 (zip, 약 3MB)</a>
+  <p class="note">Windows 10 / 11, 64비트 · 무료 · 설치 과정 없음</p>
+
+  <section>
+    <h2>쓰는 법</h2>
+    <ol>
+      <li>받은 zip을 풀고 <code>NuvuVR-PC-Helper.exe</code>를 실행하세요.</li>
+      <li>"Windows의 PC 보호" 창이 뜨면 <b>추가 정보</b>를 누르고 <b>실행</b>을 누르세요.</li>
+      <li>Windows 방화벽 창이 뜨면 <b>개인 네트워크</b>에 체크하고 <b>허용</b>을 누르세요. 이걸 해야 헤드셋에서 PC가 보여요.</li>
+      <li>헤드셋에서 NuvuVR을 열고 <b>동영상 목록 → 🖥 PC · NAS</b>로 가서 목록에 뜬 PC를 누르세요.</li>
+      <li>PC 화면에 숫자 4개가 뜨면 그 숫자를 헤드셋에 넣으세요. 연결은 이걸로 끝이고, 다음부터는 바로 열려요.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>알아 두면 좋은 점</h2>
+    <ul>
+      <li>처음엔 PC의 '동영상' 폴더를 보여 줘요. 작업 표시줄 오른쪽 아래의 NuvuVR 아이콘에서 폴더를 더하거나 뺄 수 있어요.</li>
+      <li>영상 옆에 같은 이름의 자막(.srt / .smi / .vtt)이 있으면 함께 나와요.</li>
+      <li>PC와 헤드셋이 같은 와이파이(공유기)에 있어야 해요. 파일은 집 안에서만 오가고 인터넷으로 나가지 않아요.</li>
+      <li>숫자를 넣어 연결한 헤드셋만 목록을 볼 수 있어요. 아이콘 메뉴의 "연결된 헤드셋 모두 끊기"로 언제든 끊을 수 있어요.</li>
+      <li>Windows를 켤 때 자동으로 실행돼요. 아이콘 메뉴에서 끌 수 있어요.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>PC가 목록에 안 보일 때</h2>
+    <ul>
+      <li>작업 표시줄에 NuvuVR 아이콘이 있는지 보세요. 숨겨진 아이콘(^) 안에 있을 수도 있어요.</li>
+      <li>Windows 설정 → 네트워크에서 지금 쓰는 와이파이나 이더넷이 <b>개인 네트워크</b>로 되어 있는지 확인하세요.</li>
+      <li>방화벽 창에서 허용을 못 눌렀다면 Windows 보안 → 방화벽 → "앱이 방화벽을 통과하도록 허용"에서 NuvuVR PC 도우미의 '개인'에 체크하세요.</li>
+      <li>공유기의 "AP 격리(무선 격리)" 기능이 켜져 있으면 기기끼리 서로 보이지 않아요.</li>
+    </ul>
+  </section>
+
+  <footer>
+    NuvuVR PC 도우미는 TCP 47820과 UDP 47821 포트를 써요. 소스 코드는 <a href="https://github.com/ninepack1-ship-it/nuvuvr-pc">GitHub</a>에 있어요.
+  </footer>
+</main>
+</body>
+</html>
