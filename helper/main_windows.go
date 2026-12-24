@@ -87,6 +87,9 @@ func setAutoStart(on bool) {
 var app *App
 
 func main() {
+	if thumbChild() {
+		return
+	}
 	// one copy only
 	name, _ := windows.UTF16PtrFromString("NuvuVR-PC-Helper-once")
 	if _, err := windows.CreateMutex(nil, false, name); err == windows.ERROR_ALREADY_EXISTS {
@@ -124,7 +127,7 @@ func onReady() {
 	systray.SetIcon(iconData)
 	systray.SetTitle("NuvuVR")
 	systray.SetTooltip("NuvuVR PC 도우미 - " + pcName())
-	head := systray.AddMenuItem("NuvuVR PC 도우미 켜짐 ("+pcName()+")", "")
+	head := systray.AddMenuItem("NuvuVR PC 도우미 1.1 켜짐 ("+pcName()+")", "")
 	head.Disable()
 	systray.AddSeparator()
 	label := systray.AddMenuItem("헤드셋에서 보는 폴더 (누르면 빼기)", "")

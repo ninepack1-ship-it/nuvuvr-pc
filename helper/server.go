@@ -18,6 +18,10 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"bytes"
+	"image"
+	"image/jpeg"
 )
 
 const (
@@ -323,6 +327,27 @@ func (a *App) routes() *http.ServeMux {
 		sort.Slice(res.Files, func(i, j int) bool { return strings.ToLower(res.Files[i].Name) < strings.ToLower(res.Files[j].Name) })
 		writeJSON(w, 200, res)
 	})
+	// Thumbnail: the picture Windows Explorer shows for the file, as a small JPEG (cached).
+	m.HandleFunc("/thumb/", func(w http.ResponseWriter, r *http.Request) {
+		if !a.authorized(r) {
+			http.Error(w, "pair", 401)
+			return
+		}
+		p := a.resolve(strings.TrimPrefix(r.URL.Path, "/thumb/"))
+		st, err := os.Stat(p)
+		if p == "" || err != nil || st.IsDir() {
+			http.NotFound(w, r)
+			return
+		}
+		b, err := a.thumb(p, st.ModTime())
+		if err != nil {
+			http.Error(w, "no thumbnail", 404)
+			return
+		}
+		w.Header().Set("Content-Type", "image/jpeg")
+		w.Header().Set("Cache-Control", "max-age=86400")
+		w.Write(b)
+	})
 	// The file itself, with Range support so the player can seek.
 	m.HandleFunc("/f/", func(w http.ResponseWriter, r *http.Request) {
 		if !a.authorized(r) {
@@ -415,4 +440,89 @@ func (a *App) forgetDevices() {
 	a.save()
 	a.mu.Unlock()
 	a.changed()
+}
+
+type thumbEntry struct {
+	mod  time.Time
+	data []byte
+	err  error
+}
+
+var (
+	thumbMu    sync.Mutex
+	thumbCache = map[string]thumbEntry{}
+	thumbSem   = make(chan struct{}, 2) // at most two made at once
+)
+
+// thumb returns a JPEG (at most 512 px wide) of the Explorer thumbnail, cached by path and time.
+func (a *App) thumb(p string, mod time.Time) ([]byte, error) {
+	thumbMu.Lock()
+	if e, ok := thumbCache[p]; ok && e.mod.Equal(mod) {
+		thumbMu.Unlock()
+		return e.data, e.err
+	}
+	thumbMu.Unlock()
+	thumbSem <- struct{}{}
+	data, err := thumbJPEG(p)
+	<-thumbSem
+	thumbMu.Lock()
+	if len(thumbCache) > 2000 {
+		thumbCache = map[string]thumbEntry{}
+	}
+	thumbCache[p] = thumbEntry{mod: mod, data: data, err: err}
+	thumbMu.Unlock()
+	return data, err
+}
+
+// shrink scales an image down (box filter) so its width is at most max.
+func shrink(src image.Image, max int) image.Image {
+	b := src.Bounds()
+	w, h := b.Dx(), b.Dy()
+	if w <= max {
+		return src
+	}
+	nw, nh := max, h*max/w
+	if nh < 1 {
+		nh = 1
+	}
+	dst := image.NewRGBA(image.Rect(0, 0, nw, nh))
+	for y := 0; y < nh; y++ {
+		sy0, sy1 := y*h/nh, (y+1)*h/nh
+		if sy1 <= sy0 {
+			sy1 = sy0 + 1
+		}
+		for x := 0; x < nw; x++ {
+			sx0, sx1 := x*w/nw, (x+1)*w/nw
+			if sx1 <= sx0 {
+				sx1 = sx0 + 1
+			}
+			var r, g, bb, n uint32
+			for yy := sy0; yy < sy1; yy++ {
+				for xx := sx0; xx < sx1; xx++ {
+					cr, cg, cb, _ := src.At(b.Min.X+xx, b.Min.Y+yy).RGBA()
+					r += cr >> 8
+					g += cg >> 8
+					bb += cb >> 8
+					n++
+				}
+			}
+			i := (y*nw + x) * 4
+			dst.Pix[i], dst.Pix[i+1], dst.Pix[i+2], dst.Pix[i+3] = uint8(r/n), uint8(g/n), uint8(bb/n), 255
+		}
+	}
+	return dst
+}
+
+// makeThumbJPEG does the work in this process (the child of thumbJPEG on Windows).
+func makeThumbJPEG(p string) ([]byte, error) {
+	img, err := shellThumb(p, 512)
+	if err != nil {
+		return nil, err
+	}
+	img = shrink(img, 512)
+	var buf bytes.Buffer
+	if err = jpeg.Encode(&buf, img, &jpeg.Options{Quality: 82}); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
 }
